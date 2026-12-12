@@ -16,6 +16,8 @@ pub enum BuiltinResult {
     Cwd { new_cwd: String, error: Option<String>, then: Option<Then>, output: Vec<String> },
     Exit(i32),
     Clear,
+    /// `brash` alone, inside brash: nothing to do (a brash in a brash is of no use to anyone)
+    Nothing,
     /// `brash-update`: look for a new version and offer to install it, in the real terminal
     Update,
     /// `brash-themes`: the gallery, in the real terminal
@@ -87,6 +89,7 @@ pub fn handle_builtin(command: &str, cwd: &str, oldpwd: Option<&str>, dirs: &mut
             BuiltinResult::Exit(code)
         }
         "clear" => BuiltinResult::Clear,
+        "brash" if parts.len() == 1 => BuiltinResult::Nothing,
         "brash-version" if parts.len() == 1 => {
             BuiltinResult::Env { error: None, output: vec![format!("brash {}", env!("CARGO_PKG_VERSION"))] }
         }

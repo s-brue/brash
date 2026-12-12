@@ -490,6 +490,19 @@ fn tab_on_an_empty_line_takes_the_suggestion_without_running_it() {
 }
 
 #[test]
+fn brash_inside_brash_does_nothing() {
+    let s = Session::start("nested", "command_preview = 0\n", &[], &[]);
+    wait_ready(&s);
+    s.clear();
+    s.send(b"brash\r");
+    assert!(s.wait_for("already in brash", Duration::from_secs(10)), "{:?}", s.text());
+    // no second brash was started: the next command runs here, and the banner of a new one never shows
+    s.clear();
+    s.send(b"echo back-in-the-same\r");
+    assert!(s.wait_for("back-in-the-same", Duration::from_secs(10)), "{:?}", s.text());
+}
+
+#[test]
 fn a_shell_whose_startup_never_ends_does_not_block_the_first_command() {
     use std::os::unix::fs::PermissionsExt;
     let d = scratch("hang");

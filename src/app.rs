@@ -1973,7 +1973,7 @@ impl App {
                 }
                 return;
             }
-            BuiltinResult::Clear | BuiltinResult::Exit(_) | BuiltinResult::Update | BuiltinResult::Themes => return, // not for a startup command
+            BuiltinResult::Clear | BuiltinResult::Nothing | BuiltinResult::Exit(_) | BuiltinResult::Update | BuiltinResult::Themes => return, // not for a startup command
             BuiltinResult::None => {}
         }
         match spawn_command(&cmd, &self.cwd, self.term_cols, self.term_rows, self.event_tx.clone()) {
@@ -2064,7 +2064,7 @@ impl App {
         let mut force_passthrough = false;
         // the shell that stays does `cd`, `export` and the like itself: brash follows it
         let first = line.split_whitespace().next().unwrap_or("");
-        let ours = !self.wants_session() || matches!(first, "clear" | "exit" | "quit" | "brash-update" | "brash-upgrade" | "brash-version" | "brash-themes");
+        let ours = !self.wants_session() || matches!(first, "clear" | "brash" | "exit" | "quit" | "brash-update" | "brash-upgrade" | "brash-version" | "brash-themes");
         // (of several lines, all of it is the shell's)
         let builtin = if ours && !several {
             handle_builtin(&crate::executor::expand_builtin_alias(&line), &old_cwd, self.prev_cwd.as_deref(), &mut self.dir_stack)
@@ -2074,6 +2074,10 @@ impl App {
         match builtin {
             BuiltinResult::Clear => {
                 self.pending_clear = true;
+                return;
+            }
+            BuiltinResult::Nothing => {
+                self.show_toast("already in brash");
                 return;
             }
             BuiltinResult::Update => {
