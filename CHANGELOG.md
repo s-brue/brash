@@ -3,6 +3,11 @@
 `brash-update` prints the entries of the versions after yours before it offers to update.
 The headings are the version numbers (`## 0.1.5`); keep them that way.
 
+## 0.1.42
+- With the list of completions open, `Enter` takes the one chosen and does **not** run the line (a second `Enter` does).
+- On an empty line, `Tab` takes the suggestion (like `→`), without running it. With something written, `Tab` completes as always.
+- `brash` typed inside brash does nothing, instead of starting a brash in a brash.
+
 ## 0.1.41
 - Every file of a release now has a signed **build provenance attestation**: `gh attestation verify <file> --repo qtx-es/brash` shows that
   it was built by this repository's release workflow from the tagged commit (see "Verifying a download" in the README).

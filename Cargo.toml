@@ -1,7 +1,7 @@
 [package]
 # "brash" is taken on crates.io: the package is brash-cli, the command is brash
 name = "brash-cli"
-version = "0.1.41"
+version = "0.1.42"
 edition = "2021"
 # the newest that a dependency asks for (checked: it builds and passes its tests on 1.88.0)
 rust-version = "1.88"
