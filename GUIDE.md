@@ -428,7 +428,7 @@ only the persistent shell has.
 
 After a command that fails, the empty line may offer, faintly, what you meant: `git status` after
 `gti status`, the subcommand `git` or `cargo` suggest, or the same with `sudo` when it was not
-allowed. `→` or `End` takes it; nothing runs by itself. `suggest = 0` in `[style]` turns it off.
+allowed. `→`, `End` or (on an empty line) `Tab` takes it; nothing runs by itself. `suggest = 0` in `[style]` turns it off.
 
 ### Interactive and full-screen programs
 
@@ -493,7 +493,7 @@ alphabetical order. So `c` and `Tab` offers `cargo` before a `cal` you never run
 | a letter or a number | goes in place of the proposal, to narrow the list (nothing is proposed until the next `Tab`) |
 | a space or a sign (`.` `-` `_` `/` `:` `=` ...) | **takes** the proposal and goes after it: `config.yaml` then `.bak` |
 | `→` | takes it |
-| `Enter` | runs the line as you see it |
+| `Enter` | **takes** the one chosen, with the list open; it does not run the line (a second `Enter` does). With a single match, already on the line, it runs it as you see it |
 | `Esc` | back to what you wrote, and the list closes |
 
 A single directory is completed with a `/` at the end, to go on into it (`cd repos/` then `Tab`
@@ -532,8 +532,8 @@ the cursor, what you are most likely to want next:
    ran `cat notes.txt` before);
 3. and, with no such command, the first match.
 
-Press `→`, `End`, `Ctrl+E` or `Ctrl+F` at the end of the line to take it as typed, or `Tab` to
-complete as usual; keep typing and it adjusts. It is worked out in the background, so typing
+Press `→`, `End`, `Ctrl+E` or `Ctrl+F` at the end of the line to take it as typed (on an empty line, `Tab` takes the suggestion too; with something written, `Tab`
+completes as usual); keep typing and it adjusts. It is worked out in the background, so typing
 never waits, even with fish. Its color is the theme key `preview` (in every theme it is a gray
 between the theme's muted color and its text color, with no hue of its own so it is not taken for
 the command; the `terminal` theme uses the terminal's dark gray, dimmed).

@@ -433,14 +433,24 @@ fn the_completions_and_the_history_float_over_the_output() {
     std::fs::write(s.home.join("zz-second"), "").unwrap();
     std::thread::sleep(Duration::from_millis(700));
     s.clear();
-    s.send(b"echo got zz-\t");
+    s.send(b"echo got >zz-out zz-\t");
     assert!(s.wait_for("1/2", Duration::from_secs(10)), "{:?}", s.text());
     s.clear();
-    // the first is on the line already; down to the second, and Enter runs it
+    // the first is on the line already; down to the second: the first Enter takes it (the list
+    // closes, nothing runs), the next one runs it
     s.send(b"\x1b[B");
     std::thread::sleep(Duration::from_millis(300));
     s.send(b"\r");
-    assert!(s.wait_for("got zz-second", Duration::from_secs(10)), "{:?}", s.text());
+    std::thread::sleep(Duration::from_millis(1000));
+    assert!(!s.home.join("zz-out").exists(), "Enter ran the line when it should only take the completion");
+    s.send(b"\r");
+    for _ in 0..100 {
+        if std::fs::read_to_string(s.home.join("zz-out")).is_ok_and(|t| t == "got zz-second\n") {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    assert_eq!(std::fs::read_to_string(s.home.join("zz-out")).ok().as_deref(), Some("got zz-second\n"), "{:?}", s.text());
     std::thread::sleep(Duration::from_millis(700));
     // the history: search, take, run
     s.clear();
@@ -453,7 +463,30 @@ fn the_completions_and_the_history_float_over_the_output() {
     s.send(b"\r");
     assert!(s.wait_for("READY42", Duration::from_secs(10)), "{:?}", s.text());
     let meta = std::fs::read_to_string(s.home.join(".brash_history.meta")).unwrap();
-    assert!(meta.lines().any(|l| l.contains("\t0\t") && l.ends_with("echo got zz-second")), "{meta}");
+    assert!(meta.lines().any(|l| l.contains("\t0\t") && l.ends_with("echo got >zz-out zz-second")), "{meta}");
+}
+
+#[test]
+fn tab_on_an_empty_line_takes_the_suggestion_without_running_it() {
+    let s = Session::start("tabsuggest", "command_preview = 0\n", &[], &[]);
+    wait_ready(&s);
+    // a mistyped program: `touch` is what it suggests (command_preview only governs the faint text of Tab)
+    s.send(b"toucj zz-made\r");
+    std::thread::sleep(Duration::from_millis(1500));
+    s.clear();
+    s.send(b"\t");
+    assert!(s.wait_for("touch zz-made", Duration::from_secs(10)), "{:?}", s.text());
+    std::thread::sleep(Duration::from_millis(800));
+    assert!(!s.home.join("zz-made").exists(), "Tab ran the suggestion");
+    // it is only on the line: Enter runs it
+    s.send(b"\r");
+    for _ in 0..50 {
+        if s.home.join("zz-made").exists() {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    panic!("Enter did not run the line that Tab had put there: {:?}", s.text());
 }
 
 #[test]
@@ -1167,6 +1200,9 @@ fn the_list_of_completions_follows_what_is_written_and_rubbed_out() {
     s.clear();
     s.send(b"\t");
     assert!(s.wait_for("1/2", Duration::from_secs(10)), "{:?}", s.text());
+    // the first Enter takes the one chosen, the second runs the line
+    s.send(b"\r");
+    std::thread::sleep(Duration::from_millis(500));
     s.send(b"\r");
     assert!(s.wait_for("got zz-second", Duration::from_secs(10)), "{:?}", s.text());
 }
@@ -1257,7 +1293,9 @@ fn the_arguments_of_a_program_are_asked_to_fish_or_to_bash() {
     s.clear();
     s.send(b"printf '<%s>\\n' che\t");
     assert!(s.wait_for("Switch branches", Duration::from_secs(10)), "{:?}", s.text());
-    s.send(b"\r");
+    s.send(b"\r"); // takes the one chosen
+    std::thread::sleep(Duration::from_millis(500));
+    s.send(b"\r"); // runs it
     assert!(s.wait_for("<checkout>", Duration::from_secs(10)), "{:?}", s.text());
 
     let script = script.to_string_lossy().to_string();

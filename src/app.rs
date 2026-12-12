@@ -1875,6 +1875,11 @@ impl App {
     }
 
     pub(crate) fn handle_tab(&mut self, shift: bool) {
+        // on an empty line, Tab takes the suggestion (without running it), like the right arrow does;
+        // with something written it completes as usual
+        if !shift && self.input_chars.is_empty() && self.completions.is_empty() && self.accept_preview() {
+            return;
+        }
         // the only match is on the line: this Tab takes it and goes on from there (into a directory)
         if self.completion_chosen && self.completions.len() == 1 {
             self.dismiss_completions();

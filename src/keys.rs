@@ -239,7 +239,7 @@ impl App {
         }
         // with the list of completions open the arrows move in it, and Esc takes it back. Writing
         // and rubbing out change what it shows; any other key closes it and does what it always does
-        // (Enter runs the line)
+        // (Enter takes the one chosen; with none chosen it runs the line)
         if !self.completions.is_empty() && key.modifiers.is_empty() {
             match key.code {
                 KeyCode::Up | KeyCode::Down if self.list_shown() => {
@@ -248,6 +248,11 @@ impl App {
                 }
                 KeyCode::Esc => {
                     self.cancel_completion();
+                    return false;
+                }
+                // choosing from the list: Enter takes the one chosen, it does not run the line yet
+                KeyCode::Enter if self.list_shown() && self.completion_chosen => {
+                    self.dismiss_completions();
                     return false;
                 }
                 _ => {}
