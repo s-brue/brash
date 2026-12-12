@@ -82,13 +82,12 @@ fn sample(app: &App, width: u16) -> Vec<Line<'static>> {
     }
     lines.push(Line::from(""));
     let height = crate::ui::view_height(app, width, 40);
-    if let Ok(mut terminal) = Terminal::new(TestBackend::new(width, height)) {
-        if terminal.draw(|f| crate::ui::render(f, app)).is_ok() {
-            let buf = terminal.backend().buffer();
-            for y in 0..height {
-                let spans: Vec<Span> = (0..width).map(|x| Span::styled(buf[(x, y)].symbol().to_string(), buf[(x, y)].style())).collect();
-                lines.push(Line::from(spans));
-            }
+    let Ok(mut terminal) = Terminal::new(TestBackend::new(width, height));
+    if terminal.draw(|f| crate::ui::render(f, app)).is_ok() {
+        let buf = terminal.backend().buffer();
+        for y in 0..height {
+            let spans: Vec<Span> = (0..width).map(|x| Span::styled(buf[(x, y)].symbol().to_string(), buf[(x, y)].style())).collect();
+            lines.push(Line::from(spans));
         }
     }
     lines

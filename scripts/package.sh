@@ -30,6 +30,10 @@ umask 022
 files() { # files DIR
     install -Dm755 "$binary" "$1/usr/bin/brash"
     install -Dm644 "$root/brash.conf" "$1/usr/share/doc/brash/brash.conf"
+    # the notices of the crates (made by the release workflow; not there when building by hand)
+    if [ -f "$root/THIRD_PARTY_LICENSES" ]; then
+        install -Dm644 "$root/THIRD_PARTY_LICENSES" "$1/usr/share/doc/brash/THIRD_PARTY_LICENSES"
+    fi
 }
 size() { du -sk "$1/usr" | cut -f1; }
 
@@ -39,7 +43,7 @@ files "$T/deb"
 mkdir -p "$T/deb/usr/share/doc/brash"
 {
     echo "brash is licensed under either of the two licenses below, at your option."
-    echo "Copyright (c) 2026 Sergio Pérez"
+    echo "Copyright (c) 2026 qtx"
     echo
     echo "=== MIT (SPDX: MIT) ==="
     echo

@@ -3,6 +3,13 @@
 `brash-update` prints the entries of the versions after yours before it offers to update.
 The headings are the version numbers (`## 0.1.5`); keep them that way.
 
+## 0.1.41
+- Every file of a release now has a signed **build provenance attestation**: `gh attestation verify <file> --repo qtx-es/brash` shows that
+  it was built by this repository's release workflow from the tagged commit (see "Verifying a download" in the README).
+- The release archives and the `.deb` and Arch packages carry `THIRD_PARTY_LICENSES`, the licenses and notices of the crates brash links.
+- The copyright holder is now "qtx" (it was a personal name); the licenses are the same.
+- Updated ratatui to 0.30 and crossterm to 0.29, and portable-pty to 0.9.
+
 ## 0.1.40
 - brash is now licensed under **either the MIT license or the Apache License 2.0, at your option** (it was MIT only). Apache-2.0 adds an express
   patent grant; the two together are the usual choice of the Rust ecosystem. `LICENSE` is now `LICENSE-MIT` and `LICENSE-APACHE`; the

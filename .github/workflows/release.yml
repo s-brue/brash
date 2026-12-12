@@ -2,7 +2,7 @@ name: Release
 
 # Push a tag like v0.2.0 (the version in Cargo.toml must match) and a GitHub release is
 # built and published with a static binary for each system, .deb and pacman packages for
-# Linux, their checksums, and the install scripts.
+# Linux, their checksums, the install scripts, and a signed attestation of where each came from.
 #
 #   git tag v0.2.0 && git push origin v0.2.0
 
@@ -65,13 +65,16 @@ jobs:
         env:
           BRASH_SELF_UPDATE: "1"
         run: cargo build --locked --release --target ${{ matrix.target }}
+      - name: Licenses of the crates that are linked
+        # MIT and Apache-2.0 ask for their notices to travel with the binary
+        run: python3 scripts/third-party-licenses.py "${{ matrix.target }}" > THIRD_PARTY_LICENSES
       - name: Package
         run: |
           out="brash-${{ matrix.target }}"
           mkdir dist
           cp "target/${{ matrix.target }}/release/brash" dist/brash
-          cp LICENSE-MIT LICENSE-APACHE dist/
-          tar -czf "$out.tar.gz" -C dist brash LICENSE-MIT LICENSE-APACHE
+          cp LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES dist/
+          tar -czf "$out.tar.gz" -C dist brash LICENSE-MIT LICENSE-APACHE THIRD_PARTY_LICENSES
           shasum -a 256 "$out.tar.gz" > "$out.tar.gz.sha256"
           ls -l "$out.tar.gz"
       - name: Smoke test the package
@@ -112,6 +115,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # for the attestation: a signature made with the identity of this workflow run (Sigstore, no keys of ours)
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -122,6 +128,17 @@ jobs:
         run: |
           cp install.sh uninstall.sh brash.conf artifacts/
           ls -l artifacts
+      - name: Attest where the files come from
+        # a signed statement, kept by GitHub, that each file was built by this workflow from this commit;
+        # anyone can check it: gh attestation verify <file> --repo qtx-es/brash
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            artifacts/*.tar.gz
+            artifacts/*.deb
+            artifacts/*.pkg.tar.zst
+            artifacts/install.sh
+            artifacts/uninstall.sh
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           files: artifacts/*

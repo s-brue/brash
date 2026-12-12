@@ -300,6 +300,21 @@ result lines, the logo and its animations, themes (and writing your own), custom
 command-line options and troubleshooting. What changed in each version is in the
 [changelog](https://brash.qtx.es/changelog.html).
 
+## Verifying a download
+
+Every file of a release (the archives, the `.deb` and pacman packages, the install scripts) has a signed
+[build provenance attestation](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations):
+a statement, signed by GitHub with the identity of the workflow run, that the file was built by
+`.github/workflows/release.yml` of this repository, from the tagged commit. You need the
+[GitHub CLI](https://cli.github.com) and no key:
+
+```sh
+gh attestation verify brash-x86_64-unknown-linux-musl.tar.gz --repo qtx-es/brash
+```
+
+The `.sha256` next to each file only tells you the download is whole; the attestation tells you where it came
+from. The release archives and the packages also carry `THIRD_PARTY_LICENSES`, the licenses of the crates brash is built from.
+
 ## License
 
 brash is free software, licensed under either of
